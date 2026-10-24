@@ -686,6 +686,7 @@
 
 	phy-mode = "rgmii";
 	qcom,id = <1>;
+	mdiobus = <&mdio0>;
 	nvmem-cells = <&macaddr_factory_0>;
 	nvmem-cell-names = "mac-address";
 
@@ -699,6 +700,7 @@
 	status = "okay";
 	phy-mode = "sgmii";
 	qcom,id = <2>;
+	mdiobus = <&mdio0>;
 	nvmem-cells = <&macaddr_factory_6>;
 	nvmem-cell-names = "mac-address";
 
