@@ -6,7 +6,7 @@ PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/nihilt/sqm-scripts-nss.git
-PKG_SOURCE_VERSION:=937d792cef08ebea4349fce31313a37b0517e042
+PKG_SOURCE_VERSION:=b71b61aff2abd49294bd67dbd2a83684ec82412b
 PKG_MIRROR_HASH:=skip
 
 PKG_LICENSE:=GPL-3.0-only
@@ -40,7 +40,7 @@ define Package/sqm-scripts-nss/install
 		$(1)/usr/lib/sqm/
 
 	$(INSTALL_DIR) $(1)/etc/hotplug.d/iface
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/files/etc/hotplug.d/iface/12-sqm-nss \
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/files/etc/hotplug.d/iface/12-sqm-nss \
 		$(1)/etc/hotplug.d/iface/
 endef
 
