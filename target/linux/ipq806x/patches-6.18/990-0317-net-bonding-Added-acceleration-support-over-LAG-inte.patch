@@ -352,17 +352,15 @@ Signed-off-by: Pavithra R <quic_pavir@quicinc.com>
  	bond_sysfs_slave_del(slave);
  
  	/* recompute stats just before removing the slave */
-@@ -2748,8 +2800,8 @@ static void bond_miimon_commit(struct bo
- 	struct slave *slave, *primary, *active;
+@@ -2811,6 +2863,8 @@ static void bond_miimon_commit(struct bo
  	bool do_failover = false;
  	struct list_head *iter;
--
--	ASSERT_RTNL();
+ 	int err;
 +	struct net_device *slave_dev = NULL;
 +	struct bond_cb *lag_cb_main;
  
- 	bond_for_each_slave(bond, slave, iter) {
- 		switch (slave->link_new_state) {
+ 	ASSERT_RTNL();
+ 
 @@ -2787,6 +2839,10 @@ static void bond_miimon_commit(struct bo
  				bond_set_active_slave(slave);
  			}
