@@ -1,12 +1,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=sqm-scripts-nss
-PKG_VERSION:=20261120.2
+PKG_VERSION:=20261202.1
 PKG_RELEASE:=1
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/nihilt/sqm-scripts-nss.git
-PKG_SOURCE_VERSION:=b71b61aff2abd49294bd67dbd2a83684ec82412b
+PKG_SOURCE_VERSION:=bbfa8336b6967314ca96fe1bdd93c53e9ceecabb
 PKG_MIRROR_HASH:=skip
 
 PKG_LICENSE:=GPL-3.0-only
