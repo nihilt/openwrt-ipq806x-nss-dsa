@@ -42,7 +42,7 @@ Signed-off-by: Murat Sezgin <msezgin@codeaurora.org>
  }
 --- a/net/bridge/br_input.c
 +++ b/net/bridge/br_input.c
-@@ -67,7 +67,7 @@ static int br_pass_frame_up(struct sk_bu
+@@ -67,7 +67,7 @@ static int br_pass_frame_up(struct sk_buff *skb, bool promisc)
  
  	BR_INPUT_SKB_CB(skb)->promisc = promisc;
  
@@ -51,24 +51,26 @@ Signed-off-by: Murat Sezgin <msezgin@codeaurora.org>
  		       dev_net(indev), NULL, skb, indev, NULL,
  		       br_netif_receive_skb);
  }
-@@ -429,7 +429,7 @@ static rx_handler_result_t br_handle_fra
- 		 *   - returns = 0 (stolen/nf_queue)
- 		 * Thus return 1 from the okfn() to signal the skb is ok to pass
+@@ -435,7 +435,8 @@ static rx_handler_result_t br_handle_frame(struct sk_buff **pskb)
+ 		 * On 1 the frame is passed on here. The okfn() only runs if a
+ 		 * queued frame is reinjected later, and must consume it then.
  		 */
--		if (NF_HOOK(NFPROTO_BRIDGE, NF_BR_LOCAL_IN,
-+		if (BR_HOOK(NFPROTO_BRIDGE, NF_BR_LOCAL_IN,
+-		if (nf_hook(NFPROTO_BRIDGE, NF_BR_LOCAL_IN,
++		if (!br_netfilter_run_hooks(dev_net(skb->dev)) ||
++		    nf_hook(NFPROTO_BRIDGE, NF_BR_LOCAL_IN,
  			    dev_net(skb->dev), NULL, skb, skb->dev, NULL,
  			    br_handle_local_finish) == 1) {
- 			return RX_HANDLER_PASS;
-@@ -451,7 +451,7 @@ forward:
+ 			*pskb = skb;
+@@ -459,7 +460,8 @@ forward:
  		if (ether_addr_equal(p->br->dev->dev_addr, dest))
  			skb->pkt_type = PACKET_HOST;
  
--		if (NF_HOOK(NFPROTO_BRIDGE, NF_BR_PRE_ROUTING,
-+		if (BR_HOOK(NFPROTO_BRIDGE, NF_BR_PRE_ROUTING,
- 			dev_net(skb->dev), NULL, skb, skb->dev, NULL,
- 			br_handle_local_finish) == 1) {
- 			return RX_HANDLER_PASS;
+-		if (nf_hook(NFPROTO_BRIDGE, NF_BR_PRE_ROUTING,
++		if (!br_netfilter_run_hooks(dev_net(skb->dev)) ||
++		    nf_hook(NFPROTO_BRIDGE, NF_BR_PRE_ROUTING,
+ 			    dev_net(skb->dev), NULL, skb, skb->dev, NULL,
+ 			    br_handle_local_finish) == 1) {
+ 			*pskb = skb;
 --- a/net/bridge/br_multicast.c
 +++ b/net/bridge/br_multicast.c
 @@ -1805,7 +1805,7 @@ again_under_lmqt:
