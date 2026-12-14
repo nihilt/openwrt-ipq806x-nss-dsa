@@ -5,6 +5,7 @@ on:
     branches:
       - 'ipq806x-nss-*'
       - 'dsa-main'
+      - 'dsa-main-*'
     tags:
       - 'v*'
     paths-ignore:
@@ -24,6 +25,11 @@ jobs:
     continue-on-error: ${{ matrix.experimental }}
     env:
       CCACHE_MAXSIZE: 2G
+      # dnsproxy comes from the packages feed; "Update dnsproxy" raises it to this
+      # version while the feed is older. The hash is the sha256 of the GitHub
+      # source tarball (codeload .../tar.gz/v<version>).
+      DNSPROXY_VERSION: '0.87.1'
+      DNSPROXY_HASH: bfe77e8a543b390670dfefd9bdc70d764bb9f7233c2e3856611ac5b37f945c47
     strategy:
       fail-fast: false
       matrix:
@@ -78,6 +84,27 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
           unzip -o VHTNSS.zip
+
+      # Only the version and the hash change; the feed's init script and
+      # /etc/config/dnsproxy are used as they are. Nothing is done once the feed
+      # has this version or a newer one, so the step can stay.
+      - name: Update dnsproxy
+        run: |
+          mk=feeds/packages/net/dnsproxy/Makefile
+          cur=$(sed -n 's/^PKG_VERSION:=//p' "$mk")
+          [ -n "$cur" ] || { echo "::error::no PKG_VERSION in $mk"; exit 1; }
+          newest=$(printf '%s\n%s\n' "$cur" "$DNSPROXY_VERSION" | sort -V | tail -n1)
+          if [ "$cur" = "$DNSPROXY_VERSION" ] || [ "$newest" != "$DNSPROXY_VERSION" ]; then
+            echo "::notice::the feed has dnsproxy $cur, nothing to update (wanted $DNSPROXY_VERSION)"
+            exit 0
+          fi
+          sed -i -e "s/^PKG_VERSION:=.*/PKG_VERSION:=$DNSPROXY_VERSION/" \
+                 -e "s/^PKG_HASH:=.*/PKG_HASH:=$DNSPROXY_HASH/" "$mk"
+          grep -qx "PKG_VERSION:=$DNSPROXY_VERSION" "$mk" &&
+            grep -qx "PKG_HASH:=$DNSPROXY_HASH" "$mk" ||
+            { echo "::error::could not set the dnsproxy version and hash in $mk"; exit 1; }
+          echo "::notice::dnsproxy $cur -> $DNSPROXY_VERSION"
+          grep -E '^PKG_(VERSION|RELEASE|HASH|SOURCE_URL)' "$mk"
 
       - name: Configure
         run: |
